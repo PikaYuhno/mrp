@@ -1,0 +1,61 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title Simple Class Diagram (MRP)
+
+' ==== Domain ====
+class User {
+  +username : String
+  +password : String
+  +totalRatings : Integer
+}
+class Media {
+  +id : UUID
+  +title : String
+  +mediaType : String
+  +releaseYear : int
+}
+class Rating {
+  +id : UUID
+  +mediaId : UUID
+  +username : String
+  +stars : int
+}
+class Favorite {
+  +username : String
+  +mediaId : UUID
+}
+
+' ==== Repository ====
+class UserRepository
+class MediaRepository
+class Database
+
+' ==== Controller ====
+class UserController
+class MediaController
+
+' ==== HTTP / Util ====
+class Router
+class AuthMiddleware
+class TokenService
+
+' ---- Relationships ----
+UserController --> UserRepository
+MediaController --> MediaRepository
+
+Router --> AuthMiddleware
+AuthMiddleware --> UserController
+AuthMiddleware --> MediaController
+
+UserRepository --> Database
+MediaRepository --> Database
+
+UserRepository ..> User
+MediaRepository ..> Media
+
+User "1" o-- "0..*" Rating
+Media "1" o-- "0..*" Rating
+User "0..*" -- "0..*" Media : favorites
+
+@enduml

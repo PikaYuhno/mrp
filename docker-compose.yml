@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: mrp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mrp}
+      POSTGRES_USER: ${POSTGRES_USER:-mrp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mrp}
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      # Persist database data
+      - mrp_pgdata:/var/lib/postgresql/data
+      # Run your schema on first startup (everything under this folder executes)
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mrp} -d ${POSTGRES_DB:-mrp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mrp_pgdata:
